@@ -1,0 +1,117 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;600&family=Cinzel:wght@400;700&display=swap');
+
+:root {
+  /* Dark Mode (Primary) */
+  --bg-color: #0D0D0D;
+  --accent-gold: #C9A24E;
+  --text-main: #FFFFFF;
+  --text-secondary: #A0A0A0;
+  --card-bg: #1A1A1A;
+  --border-color: rgba(201, 162, 78, 0.2);
+  
+  --font-heading: 'Playfair Display', 'Cinzel', serif;
+  --font-body: 'Inter', sans-serif;
+  
+  --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme='light'] {
+  --bg-color: #F8F5F0;
+  --accent-gold: #C9A24E;
+  --text-main: #1A1A1A;
+  --text-secondary: #6B6B6B;
+  --card-bg: #FFFFFF;
+  --border-color: rgba(201, 162, 78, 0.1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  transition: var(--transition-smooth);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  letter-spacing: 1px;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+  transition: var(--transition-smooth);
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  outline: none;
+  background: none;
+  font-family: var(--font-body);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-color);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--accent-gold);
+  border-radius: 10px;
+}
+
+/* Glassmorphism Classes */
+.glass {
+  background: rgba(26, 26, 26, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-color);
+}
+
+[data-theme='light'] .glass {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+/* Luxury Button */
+.btn-gold {
+  background-color: var(--accent-gold);
+  color: #0D0D0D;
+  padding: 12px 28px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 0.8rem;
+  transition: var(--transition-smooth);
+  border: 1px solid var(--accent-gold);
+}
+
+.btn-gold:hover {
+  background-color: transparent;
+  color: var(--accent-gold);
+}
+
+.btn-outline {
+  border: 1px solid var(--accent-gold);
+  color: var(--accent-gold);
+  padding: 12px 28px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 0.8rem;
+  transition: var(--transition-smooth);
+}
+
+.btn-outline:hover {
+  background-color: var(--accent-gold);
+  color: #0D0D0D;
+}

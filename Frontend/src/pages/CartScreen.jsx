@@ -1,15 +1,37 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
-import { Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Trash2, ShoppingBag, ArrowRight, MapPin, Map, Plus } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { removeFromCart, saveShippingAddress } from '../store/slices/cartSlice';
 
 const CartScreen = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { cartItems } = useSelector((state) => state.cart);
+  const { cartItems, shippingAddress } = useSelector((state) => state.cart);
+
+  const [showAddressForm, setShowAddressForm] = useState(false);
+  const [address, setAddress] = useState(shippingAddress.address || '');
+  const [city, setCity] = useState(shippingAddress.city || '');
+  const [postalCode, setPostalCode] = useState(shippingAddress.postalCode || '');
+  const [country, setCountry] = useState(shippingAddress.country || '');
+
+  const removeFromCartHandler = (id) => {
+    dispatch(removeFromCart(id));
+  };
+
+  const saveAddressHandler = (e) => {
+    e.preventDefault();
+    dispatch(saveShippingAddress({ address, city, postalCode, country }));
+    setShowAddressForm(false);
+  };
 
   const checkoutHandler = () => {
-    navigate('/login?redirect=/shipping');
+    if (!shippingAddress.address) {
+      setShowAddressForm(true);
+      return;
+    }
+    navigate('/login?redirect=/payment');
   };
 
   return (
@@ -23,10 +45,10 @@ const CartScreen = () => {
           <Link to="/" className="btn-gold">START SHOPPING</Link>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '4rem' }}>
+        <div className="cart-layout">
           
           {/* Cart Items */}
-          <div>
+          <div className="cart-items">
             {cartItems.map((item) => (
               <motion.div 
                 key={item.product}
@@ -51,10 +73,102 @@ const CartScreen = () => {
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
                     <span style={{ fontSize: '1.1rem' }}>QTY: {item.qty}</span>
-                    <button style={{ color: '#ff4d4d' }}><Trash2 size={18} /></button>
+                    <button 
+                      style={{ color: '#ff4d4d' }} 
+                      onClick={() => removeFromCartHandler(item.product)}
+                    >
+                      <Trash2 size={18} />
+                    </button>
                 </div>
               </motion.div>
             ))}
+
+            {/* Address Section */}
+            <div style={{ marginTop: '3rem', padding: '2rem', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border-color)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                  <MapPin size={20} color="var(--accent-gold)" />
+                  <h3 style={{ fontSize: '1rem', letterSpacing: '1px' }}>DELIVERY ADDRESS</h3>
+                </div>
+                <button 
+                  onClick={() => setShowAddressForm(!showAddressForm)}
+                  style={{ color: 'var(--accent-gold)', fontSize: '0.8rem', fontWeight: '700', letterSpacing: '1px' }}
+                >
+                  {shippingAddress.address ? 'CHANGE ADDRESS' : 'ADD ADDRESS'}
+                </button>
+              </div>
+
+              {shippingAddress.address ? (
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.6' }}>
+                  <p style={{ color: 'white', fontWeight: '600', marginBottom: '0.3rem' }}>Levante Member</p>
+                  <p>{shippingAddress.address}, {shippingAddress.city}</p>
+                  <p>{shippingAddress.postalCode}, {shippingAddress.country}</p>
+                </div>
+              ) : (
+                <div style={{ padding: '1rem', border: '1px dashed var(--border-color)', textAlign: 'center', cursor: 'pointer' }} onClick={() => setShowAddressForm(true)}>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>No delivery address selected yet.</p>
+                </div>
+              )}
+
+              <AnimatePresence>
+                {showAddressForm && (
+                  <motion.div 
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    style={{ overflow: 'hidden', marginTop: '2rem', paddingTop: '2rem', borderTop: '1px solid rgba(255,255,255,0.05)' }}
+                  >
+                    <form onSubmit={saveAddressHandler} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                      <div style={{ gridColumn: 'span 2' }}>
+                        <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--text-secondary)', marginBottom: '0.8rem' }}>STREET ADDRESS</label>
+                        <input 
+                          type="text" 
+                          value={address}
+                          onChange={(e) => setAddress(e.target.value)}
+                          placeholder="House No., Building, Street"
+                          required
+                          style={{ width: '100%', background: '#111', border: '1px solid var(--border-color)', color: 'white', padding: '1rem', outline: 'none' }} 
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--text-secondary)', marginBottom: '0.8rem' }}>CITY</label>
+                        <input 
+                          type="text" 
+                          value={city}
+                          onChange={(e) => setCity(e.target.value)}
+                          placeholder="City"
+                          required
+                          style={{ width: '100%', background: '#111', border: '1px solid var(--border-color)', color: 'white', padding: '1rem', outline: 'none' }} 
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--text-secondary)', marginBottom: '0.8rem' }}>POSTAL CODE</label>
+                        <input 
+                          type="text" 
+                          value={postalCode}
+                          onChange={(e) => setPostalCode(e.target.value)}
+                          placeholder="Pin Code"
+                          required
+                          style={{ width: '100%', background: '#111', border: '1px solid var(--border-color)', color: 'white', padding: '1rem', outline: 'none' }} 
+                        />
+                      </div>
+                      <div style={{ gridColumn: 'span 2' }}>
+                        <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--text-secondary)', marginBottom: '0.8rem' }}>COUNTRY</label>
+                        <input 
+                          type="text" 
+                          value={country}
+                          onChange={(e) => setCountry(e.target.value)}
+                          placeholder="Country"
+                          required
+                          style={{ width: '100%', background: '#111', border: '1px solid var(--border-color)', color: 'white', padding: '1rem', outline: 'none' }} 
+                        />
+                      </div>
+                      <button type="submit" className="btn-gold" style={{ gridColumn: 'span 2', marginTop: '1rem' }}>SAVE & DELIVER HERE</button>
+                    </form>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
 
           {/* Order Summary */}
@@ -83,6 +197,23 @@ const CartScreen = () => {
           </div>
         </div>
       )}
+      <style jsx>{`
+        .cart-layout {
+          display: grid;
+          grid-template-columns: 2fr 1fr;
+          gap: 4rem;
+        }
+        @media (max-width: 1024px) {
+          .cart-layout {
+            grid-template-columns: 1fr;
+            gap: 3rem;
+          }
+        }
+        @media (max-width: 600px) {
+          .cart-screen { padding: 2rem 1rem !important; }
+          .cart-screen h1 { font-size: 2rem !important; }
+        }
+      `}</style>
     </div>
   );
 };

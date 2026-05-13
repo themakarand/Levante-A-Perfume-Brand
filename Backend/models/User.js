@@ -19,6 +19,17 @@ const userSchema = mongoose.Schema({
         type: String,
         enum: ['customer', 'admin'],
         default: 'customer'
+    },
+    isAdmin: {
+        type: Boolean,
+        default: false
+    },
+    avatar: {
+        type: String,
+        default: ''
+    },
+    googleId: {
+        type: String,
     }
 }, {
     timestamps: true

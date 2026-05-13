@@ -21,7 +21,30 @@ const LoginScreen = () => {
     if (userInfo) {
       navigate('/');
     }
+
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+
+    if (window.google && clientId) {
+      google.accounts.id.initialize({
+        client_id: clientId,
+        callback: handleGoogleLogin
+      });
+      google.accounts.id.renderButton(
+        document.getElementById("googleSignInDiv"),
+        { theme: "outline", size: "large", width: "100%", text: "continue_with" }
+      );
+    }
   }, [userInfo, navigate]);
+
+  const handleGoogleLogin = async (response) => {
+    try {
+      dispatch(loginRequest());
+      const { data } = await axios.post('/api/users/google', { token: response.credential });
+      dispatch(loginSuccess(data));
+    } catch (err) {
+      dispatch(loginFail(err.response?.data?.message || err.message));
+    }
+  };
 
   const submitHandler = async (e) => {
     e.preventDefault();
@@ -71,7 +94,7 @@ const LoginScreen = () => {
             </div>
           </div>
 
-          <div style={{ marginBottom: '3rem' }}>
+          <div style={{ marginBottom: '2rem' }}>
             <label style={{ display: 'block', fontSize: '0.8rem', letterSpacing: '2px', marginBottom: '0.8rem', color: 'var(--text-secondary)' }}>PASSWORD</label>
             <div style={{ display: 'flex', alignItems: 'center', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
               <Lock size={18} color="var(--accent-gold)" style={{ marginRight: '1rem' }} />
@@ -88,12 +111,20 @@ const LoginScreen = () => {
           <button 
             type="submit" 
             className="btn-gold" 
-            style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', opacity: loading ? 0.7 : 1 }}
+            style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', opacity: loading ? 0.7 : 1, marginBottom: '2rem' }}
             disabled={loading}
           >
             {loading ? 'SIGNING IN...' : 'SIGN IN'} <ArrowRight size={18} />
           </button>
         </form>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
+           <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }}></div>
+           <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', letterSpacing: '2px' }}>OR</span>
+           <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }}></div>
+        </div>
+
+        <div id="googleSignInDiv" style={{ width: '100%' }}></div>
 
         <div style={{ marginTop: '2rem', textAlign: 'center' }}>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>

@@ -22,7 +22,8 @@ const authUser = asyncHandler(async (req, res) => {
             _id: user._id,
             name: user.name,
             email: user.email,
-            role: user.role,
+            isAdmin: user.isAdmin,
+            avatar: user.avatar,
             token: generateToken(user._id),
         });
     } else {
@@ -55,12 +56,57 @@ const registerUser = asyncHandler(async (req, res) => {
             _id: user._id,
             name: user.name,
             email: user.email,
-            role: user.role,
+            isAdmin: user.isAdmin,
+            avatar: user.avatar,
             token: generateToken(user._id),
         });
     } else {
         res.status(400);
         throw new Error('Invalid user data');
+    }
+});
+
+const { OAuth2Client } = require('google-auth-library');
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+const authGoogle = asyncHandler(async (req, res) => {
+    const { token } = req.body;
+    
+    try {
+        const ticket = await client.verifyIdToken({
+            idToken: token,
+            audience: process.env.GOOGLE_CLIENT_ID
+        });
+        const payload = ticket.getPayload();
+        const { name, email, sub: googleId, picture } = payload;
+
+        let user = await User.findOne({ email });
+
+        if (user) {
+            user.googleId = googleId;
+            user.avatar = user.avatar || picture;
+            await user.save();
+        } else {
+            user = await User.create({
+                name,
+                email,
+                password: Math.random().toString(36).slice(-10),
+                googleId,
+                avatar: picture
+            });
+        }
+
+        res.json({
+            _id: user._id,
+            name: user.name,
+            email: user.email,
+            isAdmin: user.isAdmin,
+            avatar: user.avatar,
+            token: generateToken(user._id),
+        });
+    } catch (error) {
+        res.status(401);
+        throw new Error('Google authentication failed');
     }
 });
 
@@ -75,7 +121,8 @@ const getUserProfile = asyncHandler(async (req, res) => {
             _id: user._id,
             name: user.name,
             email: user.email,
-            role: user.role,
+            isAdmin: user.isAdmin,
+            avatar: user.avatar,
         });
     } else {
         res.status(404);
@@ -92,6 +139,7 @@ const updateUserProfile = asyncHandler(async (req, res) => {
     if (user) {
         user.name = req.body.name || user.name;
         user.email = req.body.email || user.email;
+        user.avatar = req.body.avatar || user.avatar;
         if (req.body.password) {
             user.password = req.body.password;
         }
@@ -102,7 +150,8 @@ const updateUserProfile = asyncHandler(async (req, res) => {
             _id: updatedUser._id,
             name: updatedUser.name,
             email: updatedUser.email,
-            role: updatedUser.role,
+            isAdmin: updatedUser.isAdmin,
+            avatar: updatedUser.avatar,
             token: generateToken(updatedUser._id),
         });
     } else {
@@ -182,4 +231,5 @@ module.exports = {
     deleteUser,
     getUserById,
     updateUser,
+    authGoogle,
 };

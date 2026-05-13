@@ -14,30 +14,20 @@ import OrderScreen from './pages/OrderScreen';
 import CollectionsScreen from './pages/CollectionsScreen';
 import NewArrivalsScreen from './pages/NewArrivalsScreen';
 import OurStoryScreen from './pages/OurStoryScreen';
-import { useEffect, useState } from 'react';
+import WishlistScreen from './pages/WishlistScreen';
 
 function App() {
-  const [theme, setTheme] = useState('dark');
-
-  const toggleTheme = () => {
-    const newTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(newTheme);
-    document.documentElement.setAttribute('data-theme', newTheme);
-  };
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
-
   return (
     <Router>
       <div className="app-container">
-        <Navbar toggleTheme={toggleTheme} theme={theme} />
+        <Navbar />
         <main style={{ minHeight: '80vh' }}>
           <Routes>
             <Route path="/" element={<HomeScreen />} exact />
+            <Route path="/search/:keyword" element={<HomeScreen />} />
             <Route path="/product/:id" element={<ProductScreen />} />
             <Route path="/cart" element={<CartScreen />} />
+            <Route path="/wishlist" element={<WishlistScreen />} />
             <Route path="/login" element={<LoginScreen />} />
             <Route path="/register" element={<RegisterScreen />} />
             <Route path="/profile" element={<ProfileScreen />} />

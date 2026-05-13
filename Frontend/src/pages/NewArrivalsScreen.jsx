@@ -5,6 +5,8 @@ import { productListRequest, productListSuccess, productListFail } from '../stor
 import ProductCard from '../components/ProductCard';
 import { motion } from 'framer-motion';
 
+import AdVideo from '../assets/Ad.mp4';
+
 const NewArrivalsScreen = () => {
   const dispatch = useDispatch();
   const { products, loading, error } = useSelector((state) => state.products);
@@ -27,10 +29,11 @@ const NewArrivalsScreen = () => {
 
   return (
     <div className="new-arrivals-screen">
-      {/* Hero Section */}
+      {/* Hero Section with Video Background */}
       <section style={{ 
         height: '60vh', 
-        backgroundColor: '#050505', 
+        position: 'relative',
+        overflow: 'hidden',
         display: 'flex', 
         flexDirection: 'column',
         alignItems: 'center', 
@@ -39,17 +42,48 @@ const NewArrivalsScreen = () => {
         padding: '0 2rem',
         borderBottom: '1px solid var(--border-color)'
       }}>
+        {/* Video Background */}
+        <video 
+          autoPlay 
+          muted 
+          loop 
+          playsInline
+          style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            transform: 'translate(-50%, -50%)',
+            zIndex: -2
+          }}
+        >
+          <source src={AdVideo} type="video/mp4" />
+        </video>
+
+        {/* Overlay for readability */}
+        <div style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          backgroundColor: 'rgba(0,0,0,0.6)',
+          zIndex: -1
+        }}></div>
+
         <motion.p 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          style={{ color: 'var(--accent-gold)', letterSpacing: '4px', marginBottom: '1rem' }}
+          style={{ color: 'var(--accent-gold)', letterSpacing: '4px', marginBottom: '1rem', position: 'relative' }}
         >
           LATEST ADDITIONS
         </motion.p>
         <motion.h1 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          style={{ fontSize: '4.5rem', fontWeight: '300' }}
+          style={{ fontSize: '4.5rem', fontWeight: '300', position: 'relative' }}
         >
           NEW ARRIVALS
         </motion.h1>

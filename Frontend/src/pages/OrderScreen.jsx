@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import axios from 'axios';
-import { CheckCircle, Clock, AlertTriangle } from 'lucide-react';
+import { CheckCircle, Clock, AlertTriangle, Package, Settings } from 'lucide-react';
 
 const OrderScreen = () => {
   const { id: orderId } = useParams();
@@ -40,7 +40,67 @@ const OrderScreen = () => {
 
   return (
     <div className="order-screen" style={{ padding: '4rem 2rem', maxWidth: '1400px', margin: '0 auto' }}>
-      <h1 style={{ fontSize: '2.5rem', marginBottom: '3rem', color: 'var(--accent-gold)' }}>ORDER #{order._id}</h1>
+      <h1 style={{ fontSize: '2rem', marginBottom: '1rem', color: 'var(--accent-gold)', letterSpacing: '2px' }}>ORDER #{order._id.toUpperCase()}</h1>
+      <p style={{ color: 'var(--text-secondary)', marginBottom: '3rem' }}>Placed on {new Date(order.createdAt).toLocaleDateString()}</p>
+
+      {/* Real-Time Tracking Timeline */}
+      <div className="glass" style={{ padding: '3rem', marginBottom: '4rem' }}>
+        <h2 style={{ fontSize: '1.2rem', marginBottom: '3rem', letterSpacing: '3px', textAlign: 'center' }}>TRACK YOUR FRAGRANCE</h2>
+        
+        <div style={{ display: 'flex', justifyContent: 'space-between', position: 'relative', maxWidth: '800px', margin: '0 auto' }}>
+          {/* Progress Bar Background */}
+          <div style={{ 
+            position: 'absolute', top: '25px', left: '10%', right: '10%', 
+            height: '2px', backgroundColor: 'var(--border-color)', zIndex: 1 
+          }}></div>
+          
+          {/* Active Progress Bar */}
+          <div style={{ 
+            position: 'absolute', top: '25px', left: '10%', 
+            width: order.status === 'Pending' ? '0%' : 
+                   order.status === 'Processing' ? '33%' : 
+                   order.status === 'Shipped' ? '66%' : 
+                   order.status === 'Delivered' ? '80%' : '0%',
+            height: '2px', backgroundColor: 'var(--accent-gold)', zIndex: 1,
+            transition: 'width 1s ease-in-out'
+          }}></div>
+
+          {['Pending', 'Processing', 'Shipped', 'Delivered'].map((step, index) => {
+            const isCompleted = ['Pending', 'Processing', 'Shipped', 'Delivered'].indexOf(order.status) >= index;
+            const isCurrent = order.status === step;
+
+            return (
+              <div key={step} style={{ zIndex: 2, textAlign: 'center', flex: 1 }}>
+                <div style={{ 
+                  width: '50px', height: '50px', borderRadius: '50%', 
+                  backgroundColor: isCompleted ? 'var(--accent-gold)' : '#1A1A1A',
+                  border: `2px solid ${isCompleted ? 'var(--accent-gold)' : 'var(--border-color)'}`,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  margin: '0 auto 1rem',
+                  color: isCompleted ? '#0D0D0D' : 'var(--text-secondary)',
+                  transition: 'all 0.3s ease'
+                }}>
+                  {index === 0 && <Clock size={20} />}
+                  {index === 1 && <Settings size={20} />}
+                  {index === 2 && <Package size={20} />}
+                  {index === 3 && <CheckCircle size={20} />}
+                </div>
+                <p style={{ 
+                  fontSize: '0.7rem', 
+                  letterSpacing: '1px', 
+                  color: isCompleted ? 'white' : 'var(--text-secondary)',
+                  fontWeight: isCurrent ? 'bold' : 'normal'
+                }}>
+                  {step.toUpperCase()}
+                </p>
+                {isCurrent && (
+                  <p style={{ fontSize: '0.6rem', color: 'var(--accent-gold)', marginTop: '0.5rem' }}>CURRENT STATUS</p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
       
       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '4rem' }}>
         <div>

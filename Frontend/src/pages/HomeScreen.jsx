@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { useParams, Link } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import logo from '../assets/logo.png';
 
@@ -8,6 +9,7 @@ import axios from 'axios';
 import { productListRequest, productListSuccess, productListFail } from '../store/slices/productSlice';
 
 const HomeScreen = () => {
+  const { keyword } = useParams();
   const dispatch = useDispatch();
   const { products, loading, error } = useSelector((state) => state.products);
 
@@ -15,14 +17,14 @@ const HomeScreen = () => {
     const fetchProducts = async () => {
       try {
         dispatch(productListRequest());
-        const { data } = await axios.get('/api/products');
+        const { data } = await axios.get(`/api/products${keyword ? `?keyword=${keyword}` : ''}`);
         dispatch(productListSuccess(data));
       } catch (err) {
         dispatch(productListFail(err.response?.data?.message || err.message));
       }
     };
     fetchProducts();
-  }, [dispatch]);
+  }, [dispatch, keyword]);
 
   if (loading) return <div style={{ padding: '10rem', textAlign: 'center' }}>Loading Collection...</div>;
   if (error) return <div style={{ padding: '10rem', textAlign: 'center', color: 'red' }}>{error}</div>;
@@ -68,24 +70,26 @@ const HomeScreen = () => {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.4 }}
           >
-            <button className="btn-gold" style={{ marginRight: '1rem' }}>SHOP COLLECTION</button>
-            <button className="btn-outline">OUR STORY</button>
+            <Link to="/collections">
+              <button className="btn-gold" style={{ marginRight: '1rem' }}>SHOP COLLECTION</button>
+            </Link>
+            <Link to="/our-story">
+              <button className="btn-outline">OUR STORY</button>
+            </Link>
           </motion.div>
         </div>
       </section>
 
       {/* Featured Products */}
-      <section style={{ padding: '5rem 2rem', maxWidth: '1400px', margin: '0 auto' }}>
+      <section className="container" style={{ padding: '5rem 0' }}>
         <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
-          <h2 style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>THE COLLECTION</h2>
-          <div style={{ width: '60px', height: '2px', backgroundColor: 'var(--accent-gold)', margin: '0 auto' }}></div>
+          <h2 style={{ fontSize: 'clamp(2rem, 5vw, 3.5rem)', marginBottom: '1.5rem', fontFamily: 'Cinzel, serif', letterSpacing: '4px' }}>
+            {keyword ? `RESULTS FOR "${keyword.toUpperCase()}"` : 'THE COLLECTION'}
+          </h2>
+          <div style={{ width: '60px', height: '1px', backgroundColor: 'var(--accent-gold)', margin: '0 auto' }}></div>
         </div>
 
-        <div style={{ 
-          display: 'grid', 
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', 
-          gap: '2.5rem' 
-        }}>
+        <div className="grid-res grid-res-4">
           {products.map((product) => (
             <ProductCard key={product._id} product={product} />
           ))}
@@ -93,7 +97,7 @@ const HomeScreen = () => {
       </section>
 
       {/* Experience Section */}
-      <section style={{ padding: '5rem 2rem', backgroundColor: 'var(--card-bg)', textAlign: 'center' }}>
+      <section style={{ padding: '8rem 1rem', backgroundColor: '#0A0A0A', textAlign: 'center' }}>
          <div style={{ maxWidth: '800px', margin: '0 auto' }}>
             <div style={{ marginBottom: '2rem' }}>
                <img src={logo} alt="Levante Icon" style={{ height: '60px' }} />

@@ -33,6 +33,20 @@ const productSlice = createSlice({
       state.loading = false;
       state.error = action.payload;
     },
+    productReviewCreateRequest: (state) => {
+      state.loading = true;
+    },
+    productReviewCreateSuccess: (state) => {
+      state.loading = false;
+      state.success = true;
+    },
+    productReviewCreateFail: (state, action) => {
+      state.loading = false;
+      state.error = action.payload;
+    },
+    productReviewCreateReset: (state) => {
+      state.success = false;
+    },
   },
 });
 
@@ -43,5 +57,9 @@ export const {
   productDetailsRequest,
   productDetailsSuccess,
   productDetailsFail,
+  productReviewCreateRequest,
+  productReviewCreateSuccess,
+  productReviewCreateFail,
+  productReviewCreateReset,
 } = productSlice.actions;
 export default productSlice.reducer;
